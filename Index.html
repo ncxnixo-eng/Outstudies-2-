@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>outstudies - เรียนรู้ร่วมกัน...โรงเรียนกับชุมชน (อ.สังขะ จ.สุรินทร์)</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #1b4332;
+      --primary-light: #2d6a4f;
+      --accent: #d97706;
+      --bg-cream: #f8f6f0;
+    }
+    html, body {
+      font-family: 'Sarabun', sans-serif;
+      background-color: var(--bg-cream);
+      color: #1f2937;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-heading { font-family: 'Kanit', sans-serif; }
+    .bg-primary { background-color: var(--primary); }
+    .bg-primary-light { background-color: var(--primary-light); }
+    .text-primary { color: var(--primary); }
+    .border-primary { border-color: var(--primary); }
+    /* ป้องกันหน้าจอซูมอัตโนมัติบน iOS เวลาแตะช่องกรอกข้อมูล */
+    input, select, textarea { font-size: 16px !important; }
+    .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .toast-enter { animation: slideUp 0.25s ease-out; }
+    @keyframes slideUp {
+      from { transform: translate(-50%, 20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="pb-24 md:pb-10">
+
+  <!-- Top Navbar (Desktop & Mobile Header) -->
+  <header class="bg-primary text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <i data-lucide="sprout" class="w-7 h-7 text-green-300"></i>
+        <div>
+          <h1 class="font-heading text-xl font-bold leading-none">outstudies</h1>
+          <p class="text-xs text-green-200">เรียนรู้ร่วมกัน...โรงเรียนกับชุมชน อ.สังขะ</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center space-x-2">
+        <button onclick="switchTab('feed')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-800 transition" data-tab="feed">แหล่งเรียนรู้</button>
+        <button onclick="switchTab('events')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-800 transition" data-tab="events">ปฏิทินกิจกรรม</button>
+        <button onclick="switchTab('community')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-800 transition" data-tab="community">พื้นที่แลกเปลี่ยน</button>
+        <button onclick="switchTab('profile')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium hover:bg-green-800 transition" data-tab="profile">โปรไฟล์</button>
+      </nav>
+
+      <!-- Header Auth Area -->
+      <div id="header-auth" class="flex items-center space-x-2"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- 1. Feed Section -->
+    <section id="tab-feed" class="tab-section space-y-6">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <h2 class="font-heading text-2xl font-bold text-primary mb-2">ค้นพบแหล่งเรียนรู้และภูมิปัญญา อ.สังขะ จ.สุรินทร์</h2>
+        <p class="text-gray-600 text-sm mb-4">เชื่อมโยงครู นักเรียน และปราชญ์ชาวบ้าน เพื่อร่วมสร้างประสบการณ์การเรียนรู้ที่ลงมือทำจริง</p>
+        <div class="flex flex-col md:flex-row gap-3">
+          <input id="search-input" type="text" oninput="renderPlaces()" placeholder="ค้นหาแหล่งเรียนรู้, ภูมิปัญญา, หรือตำบล..." class="flex-1 px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <button onclick="setCategory('ทั้งหมด')" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap bg-primary text-white" data-cat="ทั้งหมด">ทั้งหมด</button>
+            <button onclick="setCategory('เกษตร')" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap bg-gray-100 text-gray-700" data-cat="เกษตร">เกษตร</button>
+            <button onclick="setCategory('หัตถกรรม')" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap bg-gray-100 text-gray-700" data-cat="หัตถกรรม">หัตถกรรม</button>
+            <button onclick="setCategory('วัฒนธรรม')" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap bg-gray-100 text-gray-700" data-cat="วัฒนธรรม">วัฒนธรรม</button>
+            <button onclick="setCategory('สิ่งแวดล้อม')" class="cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap bg-gray-100 text-gray-700" data-cat="สิ่งแวดล้อม">สิ่งแวดล้อม</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="places-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 2. Events Section -->
+    <section id="tab-events" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <h2 class="font-heading text-2xl font-bold text-primary">ปฏิทินกิจกรรมลงพื้นที่</h2>
+        <p class="text-sm text-gray-600">ลงทะเบียนเข้าร่วมเวิร์กชอปเพื่อสะสมชั่วโมงการเรียนรู้ในชุมชน</p>
+      </div>
+      <div id="events-list" class="space-y-4"></div>
+    </section>
+
+    <!-- 3. Community Section -->
+    <section id="tab-community" class="tab-section hidden space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-heading text-2xl font-bold text-primary">พื้นที่แลกเปลี่ยนเรียนรู้</h2>
+          <p class="text-sm text-gray-600">แบ่งปันประสบการณ์และเรื่องราวจากแหล่งเรียนรู้ในชุมชน</p>
+        </div>
+        <button onclick="openNewPostModal()" class="bg-primary text-white px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-green-800 transition flex items-center justify-center space-x-2">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>เขียนโพสต์ใหม่</span>
+        </button>
+      </div>
+      <div id="posts-list" class="space-y-4"></div>
+    </section>
+
+    <!-- 4. Profile Section -->
+    <section id="tab-profile" class="tab-section hidden space-y-5">
+      <div id="profile-container"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-40 safe-bottom">
+    <div class="grid grid-cols-4 text-center py-2">
+      <button onclick="switchTab('feed')" class="mob-nav-btn flex flex-col items-center text-primary" data-tab="feed">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+        <span class="text-xs mt-1">แหล่งเรียนรู้</span>
+      </button>
+      <button onclick="switchTab('events')" class="mob-nav-btn flex flex-col items-center text-gray-500" data-tab="events">
+        <i data-lucide="calendar" class="w-5 h-5"></i>
+        <span class="text-xs mt-1">กิจกรรม</span>
+      </button>
+      <button onclick="switchTab('community')" class="mob-nav-btn flex flex-col items-center text-gray-500" data-tab="community">
+        <i data-lucide="message-square" class="w-5 h-5"></i>
+        <span class="text-xs mt-1">แลกเปลี่ยน</span>
+      </button>
+      <button onclick="switchTab('profile')" class="mob-nav-btn flex flex-col items-center text-gray-500" data-tab="profile">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-xs mt-1">โปรไฟล์</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div id="auth-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md max-h-screen overflow-y-auto shadow-xl">
+      <div class="flex items-center justify-between p-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+        <h3 class="font-heading text-lg font-bold text-primary">บัญชีผู้ใช้งาน outstudies</h3>
+        <button onclick="closeAuthModal()" class="text-gray-400 hover:text-gray-700 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 border-b border-gray-100">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-3 text-sm font-semibold text-primary border-b-2 border-primary">เข้าสู่ระบบ</button>
+        <button id="auth-tab-register" onclick="switchAuthTab('register')" class="py-3 text-sm font-semibold text-gray-500">สมัครสมาชิก</button>
+      </div>
+
+      <div class="p-5">
+        <!-- Alert Box -->
+        <div id="auth-error" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+
+        <!-- Login Form (รหัสนักเรียน/นักศึกษา เท่านั้น) -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">รหัสนักเรียน / นักศึกษา</label>
+            <input id="login-student-id" type="text" required placeholder="เช่น 67001 หรือ 6612345" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+            <p class="text-xs text-gray-500 mt-1.5">กรอกเฉพาะรหัสนักเรียน/นักศึกษาที่ลงทะเบียนไว้เพื่อเข้าสู่ระบบ</p>
+          </div>
+          <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-heading font-semibold hover:bg-green-800 transition">เข้าสู่ระบบ</button>
+          <div class="bg-green-50 border border-green-100 rounded-xl p-3 text-xs text-green-900">
+            <p class="font-semibold mb-1">บัญชีทดลองเข้าสู่ระบบ:</p>
+            <p>• รหัสนักเรียนตัวอย่าง: <button type="button" onclick="quickFillLogin('67001')" class="underline font-bold">67001</button> (โรงเรียนสังขะ)</p>
+          </div>
+        </form>
+
+        <!-- Register Form (ครบทุกช่องตามที่กำหนด) -->
+        <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อ - นามสกุล</label>
+            <input id="reg-fullname" type="text" required placeholder="เช่น สมชาย ใจดี" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">รหัสนักเรียน / นักศึกษา</label>
+            <input id="reg-student-id" type="text" required placeholder="เช่น 67002" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">โรงเรียน / สถานศึกษา</label>
+            <input id="reg-school" type="text" required placeholder="เช่น โรงเรียนสังขะ" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">เบอร์โทรศัพท์</label>
+            <input id="reg-phone" type="tel" required placeholder="เช่น 0812345678" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">สร้างรหัสผ่าน</label>
+            <input id="reg-password" type="password" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">ยืนยันรหัสผ่าน</label>
+            <input id="reg-confirm-password" type="password" required minlength="6" placeholder="กรอกรหัสผ่านอีกครั้ง" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-600" />
+          </div>
+          <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-heading font-semibold hover:bg-green-800 transition mt-2">สมัครสมาชิก</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Post Modal -->
+  <div id="post-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-heading text-lg font-bold text-primary">แบ่งปันเรื่องราวใหม่</h3>
+        <button onclick="closeNewPostModal()" class="text-gray-400 hover:text-gray-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="handleCreatePost(event)" class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">หัวข้อ / แหล่งเรียนรู้</label>
+          <input id="post-title" type="text" required placeholder="เช่น ไปเรียนรู้ทอผ้าไหมที่บ้านจารย์" class="w-full px-3 py-2 border border-gray-300 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">หมวดหมู่</label>
+          <select id="post-category" class="w-full px-3 py-2 border border-gray-300 rounded-xl bg-white">
+            <option value="เกษตร">เกษตร</option>
+            <option value="หัตถกรรม">หัตถกรรม</option>
+            <option value="วัฒนธรรม">วัฒนธรรม</option>
+            <option value="สิ่งแวดล้อม">สิ่งแวดล้อม</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">รายละเอียดประสบการณ์</label>
+          <textarea id="post-content" rows="3" required placeholder="เล่าสิ่งที่ได้เรียนรู้วันนี้..." class="w-full px-3 py-2 border border-gray-300 rounded-xl"></textarea>
+        </div>
+        <button type="submit" class="w-full bg-primary text-white py-2.5 rounded-xl font-medium">เผยแพร่โพสต์</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 md:bottom-6 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-5 py-2.5 rounded-full text-sm shadow-lg z-50 hidden"></div>
+
+  <script>
+    // ---------- LocalStorage Keys ----------
+    const USERS_KEY = 'outstudies_users_v2';
+    const CURRENT_USER_KEY = 'outstudies_current_user_v2';
+    const EVENTS_KEY = 'outstudies_registered_events_v2';
+    const POSTS_KEY = 'outstudies_posts_v2';
+
+    // ข้อมูลตัวอย่างเริ่มต้น
+    const defaultUsers = [
+      {
+        fullName: 'ธนากร สังขะพัฒนา',
+        studentId: '67001',
+        school: 'โรงเรียนสังขะ',
+        phone: '0812345678',
+        password: 'password123'
+      }
+    ];
+
+    const placesData = [
+      { id: 1, title: 'กลุ่มทอผ้าไหมพื้นเมืองบ้านจารย์', category: 'หัตถกรรม', location: 'ต.บ้านจารย์ อ.สังขะ', sage: 'แม่ครูสมศรี', desc: 'เรียนรู้กระบวนการย้อมสีธรรมชาติและการทอผ้าไหมลายโบราณของชาวสุรินทร์' },
+      { id: 2, title: 'ป่าชุมชนโคกบัว', category: 'สิ่งแวดล้อม', location: 'ต.สังขะ อ.สังขะ', sage: 'พ่อครูบุญมี', desc: 'สำรวจความหลากหลายทางชีวภาพ พืชสมุนไพรพื้นบ้าน และการอนุรักษ์ป่าต้นน้ำ' },
+      { id: 3, title: 'ศูนย์เรียนรู้เกษตรอินทรีย์บ้านดม', category: 'เกษตร', location: 'ต.ดม อ.สังขะ', sage: 'ลุงสมหมาย', desc: 'สาธิตการทำปุ๋ยหมักชีวภาพและปลูกข้าวหอมมะลิอินทรีย์ตามแนวทางพอเพียง' },
+      { id: 4, title: 'ชมรมดนตรีกันตรึมพื้นบ้านสังขะ', category: 'วัฒนธรรม', location: 'ต.สังขะ อ.สังขะ', sage: 'อาจารย์คำตัน', desc: 'ฝึกเล่นเครื่องดนตรีพื้นเมืองกันตรึม ซอตรัว และเรียนรู้ประวัติศาสตร์ท้องถิ่น' },
+      { id: 5, title: 'กลุ่มจักสานไม้ไผ่บ้านกระเทียม', category: 'หัตถกรรม', location: 'ต.กระเทียม อ.สังขะ', sage: 'ตาพรม', desc: 'ลงมือจักสานกระติบข้าวและตะกร้าไม้ไผ่จากภูมิปัญญาชาวบ้านดั้งเดิม' },
+      { id: 6, title: 'สวนสมุนไพรและผักพื้นบ้านบ้านพระแก้ว', category: 'เกษตร', location: 'ต.พระแก้ว อ.สังขะ', sage: 'ป้าบัวผัน', desc: 'เรียนรู้การขยายพันธุ์ผักพื้นบ้านและนำมาแปรรูปเป็นอาหารเพื่อสุขภาพ' }
+    ];
+
+    const eventsData = [
+      { id: 'e1', title: 'เวิร์กชอปทอผ้าไหมลายสุรินทร์', date: '28 ธ.ค. 2569', time: '09:00 - 12:00 น.', location: 'บ้านจารย์', hours: 3, maxSeats: 20, baseJoined: 12 },
+      { id: 'e2', title: 'เดินป่าสำรวจสมุนไพรโคกบัว', date: '4 ม.ค. 2570', time: '08:30 - 11:30 น.', location: 'ป่าชุมชนโคกบัว', hours: 3, maxSeats: 25, baseJoined: 18 },
+      { id: 'e3', title: 'ทำปุ๋ยอินทรีย์เพื่อลดขยะเปียก', date: '11 ม.ค. 2570', time: '13:00 - 15:00 น.', location: 'บ้านดม', hours: 2, maxSeats: 30, baseJoined: 9 },
+      { id: 'e4', title: 'เรียนพื้นฐานซอตรัวและกันตรึม', date: '18 ม.ค. 2570', time: '10:00 - 12:00 น.', location: 'รร.สังขะ', hours: 2, maxSeats: 15, baseJoined: 7 }
+    ];
+
+    const defaultPosts = [
+      { id: 'p1', author: 'ธนากร สังขะพัฒนา', school: 'โรงเรียนสังขะ', category: 'หัตถกรรม', title: 'ประทับใจการย้อมสีไหมที่บ้านจารย์มากครับ', content: 'ได้ลองต้มเปลือกไม้ย้อมสีเอง สีสวยธรรมชาติมากเลยครับ ขอบคุณแม่ครูสมศรีที่ใจดีสอนทุกขั้นตอน', likes: 12, time: '2 ชั่วโมงที่แล้ว' },
+      { id: 'p2', author: 'ปวีณา รักเรียน', school: 'โรงเรียนสังขะ', category: 'สิ่งแวดล้อม', title: 'สำรวจป่าชุมชนโคกบัววันนี้สนุกมาก', content: 'เพิ่งรู้ว่ามีสมุนไพรหายากหลายชนิดอยู่ใกล้โรงเรียนเรามากๆ ต้องช่วยกันอนุรักษ์ไว้นะคะ', likes: 8, time: '1 วันที่แล้ว' }
+    ];
+
+    // State
+    let selectedCategory = 'ทั้งหมด';
+
+    function getUsers() {
+      const saved = localStorage.getItem(USERS_KEY);
+      if (!saved) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
+        return [...defaultUsers];
+      }
+      return JSON.parse(saved);
+    }
+
+    function getCurrentUser() {
+      const saved = localStorage.getItem(CURRENT_USER_KEY);
+      return saved ? JSON.parse(saved) : null;
+    }
+
+    function getRegisteredEvents() {
+      const user = getCurrentUser();
+      if (!user) return [];
+      const all = JSON.parse(localStorage.getItem(EVENTS_KEY) || '{}');
+      return all[user.studentId] || [];
+    }
+
+    function saveRegisteredEvents(eventIds) {
+      const user = getCurrentUser();
+      if (!user) return;
+      const all = JSON.parse(localStorage.getItem(EVENTS_KEY) || '{}');
+      all[user.studentId] = eventIds;
+      localStorage.setItem(EVENTS_KEY, JSON.stringify(all));
+    }
+
+    function getPosts() {
+      const saved = localStorage.getItem(POSTS_KEY);
+      if (!saved) {
+        localStorage.setItem(POSTS_KEY, JSON.stringify(defaultPosts));
+        return [...defaultPosts];
+      }
+      return JSON.parse(saved);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('toast-enter');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getInitials(name) {
+      if (!name) return 'OS';
+      return 'ST'; // ใช้ตัวอักษรอังกฤษป้องกันบัค ?? บนมือถือ
+    }
+
+    // ---------- Navigation ----------
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('bg-green-800', b.dataset.tab === tab);
+      });
+      document.querySelectorAll('.mob-nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('text-primary', active);
+        b.classList.toggle('text-gray-500', !active);
+      });
+
+      if (tab === 'profile') renderProfile();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- Auth Modal ----------
+    function openAuthModal(defaultTab = 'login') {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      document.getElementById('auth-modal').classList.add('flex');
+      switchAuthTab(defaultTab);
+      lucide.createIcons();
+    }
+
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('flex');
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-error').classList.add('hidden');
+
+      document.getElementById('auth-tab-login').className = isLogin
+        ? 'py-3 text-sm font-semibold text-primary border-b-2 border-primary'
+        : 'py-3 text-sm font-semibold text-gray-500';
+      document.getElementById('auth-tab-register').className = !isLogin
+        ? 'py-3 text-sm font-semibold text-primary border-b-2 border-primary'
+        : 'py-3 text-sm font-semibold text-gray-500';
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('auth-error');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function quickFillLogin(id) {
+      document.getElementById('login-student-id').value = id;
+    }
+
+    // เข้าสู่ระบบ: ใส่แค่รหัสนักเรียน/นักศึกษา
+    function handleLogin(e) {
+      e.preventDefault();
+      const studentId = document.getElementById('login-student-id').value.trim();
+      const users = getUsers();
+      const user = users.find(u => u.studentId === studentId);
+
+      if (!user) {
+        showAuthError('ไม่พบรหัสนักเรียน/นักศึกษานี้ในระบบ กรุณาสมัครสมาชิกก่อนครับ');
+        return;
+      }
+
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+      closeAuthModal();
+      renderHeaderAuth();
+      renderEvents();
+      renderProfile();
+      showToast(`ยินดีต้อนรับ คุณ${user.fullName}`);
+    }
+
+    // สมัครสมาชิก: ชื่อ นามสกุล รหัสนักเรียน/นักศึกษา โรงเรียน เบอร์โทรศัพท์ สร้างรหัสผ่าน ยืนยันรหัสผ่าน
+    function handleRegister(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('reg-fullname').value.trim();
+      const studentId = document.getElementById('reg-student-id').value.trim();
+      const school = document.getElementById('reg-school').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirmPassword = document.getElementById('reg-confirm-password').value;
+
+      if (password !== confirmPassword) {
+        showAuthError('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+        return;
+      }
+
+      const users = getUsers();
+      if (users.some(u => u.studentId === studentId)) {
+        showAuthError('รหัสนักเรียน/นักศึกษานี้ถูกลงทะเบียนไปแล้ว กรุณาเข้าสู่ระบบ');
+        return;
+      }
+
+      const newUser = { fullName, studentId, school, phone, password };
+      users.push(newUser);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(newUser));
+
+      document.getElementById('register-form').reset();
+      closeAuthModal();
+      renderHeaderAuth();
+      renderEvents();
+      renderProfile();
+      showToast('สมัครสมาชิกและเข้าสู่ระบบสำเร็จ');
+    }
+
+    // ออกจากระบบ (Log out)
+    function handleLogout() {
+      localStorage.removeItem(CURRENT_USER_KEY);
+      renderHeaderAuth();
+      renderEvents();
+      renderProfile();
+      showToast('ออกจากระบบเรียบร้อยแล้ว');
+    }
+
+    function renderHeaderAuth() {
+      const container = document.getElementById('header-auth');
+      const user = getCurrentUser();
+      if (user) {
+        container.innerHTML = `
+          <button onclick="switchTab('profile')" class="hidden sm:flex items-center space-x-2 bg-green-800 hover:bg-green-700 px-3 py-1.5 rounded-full text-sm transition">
+            <span class="w-6 h-6 rounded-full bg-green-200 text-primary font-bold text-xs flex items-center justify-center">${getInitials(user.fullName)}</span>
+            <span class="max-w-xs truncate">${user.fullName}</span>
+          </button>
+          <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">ออกจากระบบ</button>
+        `;
+      } else {
+        container.innerHTML = `
+          <button onclick="openAuthModal('login')" class="bg-white text-primary px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold hover:bg-green-50 transition">เข้าสู่ระบบ</button>
+        `;
+      }
+    }
+
+    // ---------- Render Sections ----------
+    function setCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap bg-primary text-white'
+          : 'cat-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap bg-gray-100 text-gray-700';
+      });
+      renderPlaces();
+    }
+
+    function renderPlaces() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const filtered = placesData.filter(p => {
+        const matchCat = selectedCategory === 'ทั้งหมด' || p.category === selectedCategory;
+        const matchQ = !q || p.title.toLowerCase().includes(q) || p.location.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('places-grid').innerHTML = filtered.map(p => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col justify-between hover:shadow-md transition">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-primary mb-2">${p.category}</span>
+            <h3 class="font-heading text-lg font-bold text-gray-900 mb-1">${p.title}</h3>
+            <p class="text-xs text-gray-500 mb-2">${p.location} • วิทยากร: ${p.sage}</p>
+            <p class="text-sm text-gray-600 mb-4">${p.desc}</p>
+          </div>
+          <button onclick="bookPlace('${p.title}')" class="w-full py-2 rounded-xl border border-primary text-primary text-sm font-semibold hover:bg-primary hover:text-white transition">นัดหมายศึกษาดูงาน</button>
+        </div>
+      `).join('') || '<p class="text-gray-500 col-span-full text-center py-8">ไม่พบแหล่งเรียนรู้ที่ค้นหา</p>';
+    }
+
+    function bookPlace(title) {
+      if (!getCurrentUser()) {
+        showToast('กรุณาเข้าสู่ระบบก่อนนัดหมายศึกษาดูงาน');
+        openAuthModal('login');
+        return;
+      }
+      showToast(`ส่งคำขอนัดหมาย "${title}" เรียบร้อยแล้ว`);
+    }
+
+    function renderEvents() {
+      const joinedIds = getRegisteredEvents();
+      document.getElementById('events-list').innerHTML = eventsData.map(ev => {
+        const isJoined = joinedIds.includes(ev.id);
+        const total = ev.baseJoined + (isJoined ? 1 : 0);
+        const percent = Math.min(100, Math.round((total / ev.maxSeats) * 100));
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex-1">
+              <div class="flex items-center space-x-2 text-xs text-green-700 font-semibold mb-1">
+                <span>${ev.date}</span><span>•</span><span>${ev.time}</span><span>•</span><span>${ev.hours} ชั่วโมง</span>
+              </div>
+              <h3 class="font-heading text-lg font-bold text-gray-900">${ev.title}</h3>
+              <p class="text-sm text-gray-600 mb-2">สถานที่: ${ev.location}</p>
+              <div class="w-full max-w-sm bg-gray-200 rounded-full h-2">
+                <div class="bg-primary-light h-2 rounded-full" style="width:${percent}%"></div>
+              </div>
+              <p class="text-xs text-gray-500 mt-1">ลงทะเบียนแล้ว ${total}/${ev.maxSeats} ที่นั่ง</p>
+            </div>
+            <button onclick="toggleEvent('${ev.id}')" class="px-5 py-2.5 rounded-xl text-sm font-semibold transition ${isJoined ? 'bg-red-50 text-red-700 border border-red-200 hover:bg-red-100' : 'bg-primary text-white hover:bg-green-800'}">
+              ${isJoined ? 'ยกเลิกลงทะเบียน' : 'ลงทะเบียนเข้าร่วม'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleEvent(eventId) {
+      if (!getCurrentUser()) {
+        showToast('กรุณาเข้าสู่ระบบก่อนลงทะเบียนกิจกรรม');
+        openAuthModal('login');
+        return;
+      }
+      let joined = getRegisteredEvents();
+      if (joined.includes(eventId)) {
+        joined = joined.filter(id => id !== eventId);
+        showToast('ยกเลิกการลงทะเบียนแล้ว');
+      } else {
+        joined.push(eventId);
+        showToast('ลงทะเบียนกิจกรรมเรียบร้อยแล้ว');
+      }
+      saveRegisteredEvents(joined);
+      renderEvents();
+    }
+
+    function renderPosts() {
+      const posts = getPosts();
+      document.getElementById('posts-list').innerHTML = posts.map(p => `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <p class="font-semibold text-sm text-gray-900">${p.author}</p>
+              <p class="text-xs text-gray-500">${p.school} • ${p.time}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-primary">${p.category}</span>
+          </div>
+          <h4 class="font-heading text-base font-bold text-gray-900 mb-1">${p.title}</h4>
+          <p class="text-sm text-gray-700 mb-3">${p.content}</p>
+          <button onclick="likePost('${p.id}')" class="inline-flex items-center space-x-1 text-sm text-gray-600 hover:text-red-500 transition">
+            <i data-lucide="heart" class="w-4 h-4"></i>
+            <span>${p.likes} ถูกใจ</span>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function likePost(id) {
+      const posts = getPosts();
+      const target = posts.find(p => p.id === id);
+      if (target) {
+        target.likes += 1;
+        localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
+        renderPosts();
+      }
+    }
+
+    function openNewPostModal() {
+      if (!getCurrentUser()) {
+        showToast('กรุณาเข้าสู่ระบบก่อนเขียนโพสต์ใหม่');
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('post-modal').classList.remove('hidden');
+      document.getElementById('post-modal').classList.add('flex');
+    }
+
+    function closeNewPostModal() {
+      document.getElementById('post-modal').classList.add('hidden');
+      document.getElementById('post-modal').classList.remove('flex');
+    }
+
+    function handleCreatePost(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const posts = getPosts();
+      posts.unshift({
+        id: 'p' + Date.now(),
+        author: user.fullName,
+        school: user.school,
+        category: document.getElementById('post-category').value,
+        title: document.getElementById('post-title').value.trim(),
+        content: document.getElementById('post-content').value.trim(),
+        likes: 0,
+        time: 'เมื่อสักครู่'
+      });
+      localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
+      e.target.reset();
+      closeNewPostModal();
+      renderPosts();
+      showToast('เผยแพร่โพสต์เรียบร้อยแล้ว');
+    }
+
+    function renderProfile() {
+      const container = document.getElementById('profile-container');
+      const user = getCurrentUser();
+
+      if (!user) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center shadow-sm border border-gray-100 space-y-4">
+            <div class="w-16 h-16 rounded-full bg-green-100 text-primary font-heading text-2xl font-bold flex items-center justify-center mx-auto">OS</div>
+            <h2 class="font-heading text-xl font-bold text-gray-900">ยังไม่ได้เข้าสู่ระบบ</h2>
+            <p class="text-sm text-gray-600">กรุณาเข้าสู่ระบบด้วยรหัสนักเรียน/นักศึกษา หรือสมัครสมาชิกใหม่เพื่อดูประวัติและชั่วโมงสะสม</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+              <button onclick="openAuthModal('login')" class="bg-primary text-white px-6 py-2.5 rounded-xl font-semibold hover:bg-green-800 transition">เข้าสู่ระบบ</button>
+              <button onclick="openAuthModal('register')" class="border border-primary text-primary px-6 py-2.5 rounded-xl font-semibold hover:bg-green-50 transition">สมัครสมาชิกใหม่</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const joinedIds = getRegisteredEvents();
+      const myEvents = eventsData.filter(ev => joinedIds.includes(ev.id));
+      const totalHours = myEvents.reduce((sum, ev) => sum + ev.hours, 0);
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-5">
+            <div class="flex items-center space-x-4">
+              <div class="w-16 h-16 rounded-full bg-primary text-white font-heading text-xl font-bold flex items-center justify-center">${getInitials(user.fullName)}</div>
+              <div>
+                <h2 class="font-heading text-xl font-bold text-gray-900">${user.fullName}</h2>
+                <p class="text-sm text-gray-600">รหัสนักเรียน/นักศึกษา: <span class="font-semibold text-primary">${user.studentId}</span></p>
+              </div>
+            </div>
+            <button onclick="handleLogout()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition">ออกจากระบบ (Log out)</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-gray-50 rounded-xl p-4">
+              <p class="text-xs text-gray-500">โรงเรียน / สถานศึกษา</p>
+              <p class="font-semibold text-gray-900 mt-0.5">${user.school}</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4">
+              <p class="text-xs text-gray-500">เบอร์โทรศัพท์</p>
+              <p class="font-semibold text-gray-900 mt-0.5">${user.phone}</p>
+            </div>
+            <div class="bg-green-50 rounded-xl p-4">
+              <p class="text-xs text-green-700">ชั่วโมงเรียนรู้สะสม</p>
+              <p class="font-heading text-xl font-bold text-primary mt-0.5">${totalHours} ชั่วโมง</p>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="font-heading text-lg font-bold text-gray-900 mb-3">กิจกรรมที่ลงทะเบียนไว้ (${myEvents.length} กิจกรรม)</h3>
+            ${myEvents.length ? myEvents.map(ev => `
+              <div class="border border-gray-200 rounded-xl p-3 mb-2 flex items-center justify-between">
+                <div>
+                  <p class="font-semibold text-sm text-gray-900">${ev.title}</p>
+                  <p class="text-xs text-gray-500">${ev.date} • ${ev.location} (${ev.hours} ชม.)</p>
+                </div>
+                <button onclick="toggleEvent('${ev.id}'); renderProfile();" class="text-xs text-red-600 hover:underline">ยกเลิก</button>
+              </div>
+            `).join('') : '<p class="text-sm text-gray-500">ยังไม่ได้ลงทะเบียนกิจกรรมใดๆ</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      renderHeaderAuth();
+      renderPlaces();
+      renderEvents();
+      renderPosts();
+      renderProfile();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
